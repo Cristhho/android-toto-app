@@ -112,7 +112,9 @@ fun HomeScreen(
             item {
                 SummaryInfo(
                     date = state.date,
-                    taskSummary = state.summary
+                    taskSummary = state.summary,
+                    completedTasks = state.completedTasks.size,
+                    totalTasks = state.completedTasks.size + state.pendingTasks.size
                 )
             }
 
