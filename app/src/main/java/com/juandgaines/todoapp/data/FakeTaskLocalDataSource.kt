@@ -2,12 +2,17 @@ package com.juandgaines.todoapp.data
 
 import com.juandgaines.todoapp.domain.Task
 import com.juandgaines.todoapp.domain.TaskLocalDataSource
+import com.juandgaines.todoapp.presentation.home.providers.completedTask
+import com.juandgaines.todoapp.presentation.home.providers.pendingTask
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 object FakeTaskLocalDataSource: TaskLocalDataSource {
     private val _taskFlow = MutableStateFlow<List<Task>>(emptyList())
+    init {
+        _taskFlow.value = completedTask + pendingTask
+    }
     override val taskFlow: Flow<List<Task>>
         get() = _taskFlow
 

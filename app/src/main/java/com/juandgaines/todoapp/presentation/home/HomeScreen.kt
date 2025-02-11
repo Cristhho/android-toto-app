@@ -1,5 +1,6 @@
 package com.juandgaines.todoapp.presentation.home
 
+import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,34 +24,72 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.juandgaines.todoapp.R
-import com.juandgaines.todoapp.domain.Task
+import com.juandgaines.todoapp.domain.HomeDataState
 import com.juandgaines.todoapp.presentation.home.providers.HomeScreenPreviewProvider
 import com.juandgaines.todoapp.ui.theme.TodoAppTheme
 
-data class HomeDataState(
-    val date: String,
-    val summary: String,
-    val completedTasks: List<Task>,
-    val pendingTasks: List<Task>
-)
+@Composable
+fun HomeScreenRoot() {
+    val viewModel = viewModel<HomeScreenViewModel>()
+    val state = viewModel.state
+    val event = viewModel.event
+    val context = LocalContext.current
+
+    LaunchedEffect(true) {
+        event.collect { event ->
+            when (event) {
+                HomeScreenEvent.DeletedAllTasks -> {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.all_tasks_deleted),
+                        Toast.LENGTH_SHORT
+                    )
+                }
+                HomeScreenEvent.DeletedTask -> {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.all_tasks_deleted),
+                        Toast.LENGTH_SHORT
+                    )
+                }
+                HomeScreenEvent.UpdatedTasks -> {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.all_tasks_deleted),
+                        Toast.LENGTH_SHORT
+                    )
+                }
+            }
+        }
+    }
+
+    HomeScreen(
+        state = state,
+        onAction = viewModel::onAction
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    state: HomeDataState
+    state: HomeDataState,
+    onAction: (HomeScreenAction) -> Unit
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     Scaffold(
@@ -77,13 +116,18 @@ fun HomeScreen(
                         )
                         DropdownMenu(
                             expanded = isMenuExpanded,
+                            modifier = Modifier.background(color = MaterialTheme.colorScheme.surfaceContainerHighest),
                             onDismissRequest = { isMenuExpanded = false }
                         ) {
                             DropdownMenuItem(
-                                onClick = { isMenuExpanded = false },
+                                onClick = {
+                                    onAction(HomeScreenAction.OnDeleteAllTasks)
+                                    isMenuExpanded = false
+                                },
                                 text = {
                                     Text(
-                                        text = stringResource(R.string.app_name)
+                                        text = stringResource(R.string.delete_all),
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             )
@@ -129,13 +173,13 @@ fun HomeScreen(
             items(
                 state.completedTasks,
                 key = { task -> task.id }
-            ) {
+            ) { task ->
                 TaskItem(
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)),
-                    task = it,
+                    task = task,
                     onClickItem = {},
-                    onDeleteItem = {},
-                    onToggleCompletion = {}
+                    onDeleteItem = { onAction(HomeScreenAction.OnDeleteTask(task)) },
+                    onToggleCompletion = { onAction(HomeScreenAction.OnToggleTask(task)) }
                 )
             }
 
@@ -150,13 +194,13 @@ fun HomeScreen(
             items(
                 state.pendingTasks,
                 key = { task -> task.id }
-            ) {
+            ) { task ->
                 TaskItem(
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)),
-                    task = it,
+                    task = task,
                     onClickItem = {},
-                    onDeleteItem = {},
-                    onToggleCompletion = {}
+                    onDeleteItem = { onAction(HomeScreenAction.OnDeleteTask(task)) },
+                    onToggleCompletion = { onAction(HomeScreenAction.OnToggleTask(task)) }
                 )
             }
         }
@@ -175,7 +219,8 @@ fun HomeScreenPreviewLight(
                 summary = state.summary,
                 completedTasks = state.completedTasks,
                 pendingTasks =  state.pendingTasks
-            )
+            ),
+            onAction = {}
         )
     }
 }
@@ -195,7 +240,8 @@ fun HomeScreenPreviewDark(
                 summary = state.summary,
                 completedTasks = state.completedTasks,
                 pendingTasks =  state.pendingTasks
-            )
+            ),
+            onAction = {}
         )
     }
 }

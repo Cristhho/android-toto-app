@@ -3,4 +3,7 @@
   <string name="delete_all">Delete all</string>
   <string name="completed_tasks">Completed</string>
   <string name="pending_tasks">Pending</string>
+  <string name="all_tasks_deleted">All tasks deleted</string>
+  <string name="tasks_deleted">Tasks deleted</string>
+  <string name="tasks_updated">Tasks updated</string>
 </resources>

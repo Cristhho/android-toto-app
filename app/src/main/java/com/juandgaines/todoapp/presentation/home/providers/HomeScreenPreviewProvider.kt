@@ -2,8 +2,8 @@ package com.juandgaines.todoapp.presentation.home.providers
 
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.juandgaines.todoapp.domain.Category
+import com.juandgaines.todoapp.domain.HomeDataState
 import com.juandgaines.todoapp.domain.Task
-import com.juandgaines.todoapp.presentation.home.HomeDataState
 
 class HomeScreenPreviewProvider: PreviewParameterProvider<HomeDataState> {
     override val values: Sequence<HomeDataState>
