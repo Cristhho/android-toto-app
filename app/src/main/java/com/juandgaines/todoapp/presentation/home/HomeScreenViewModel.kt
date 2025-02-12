@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 class HomeScreenViewModel: ViewModel() {
     private val taskLodalDataSource = FakeTaskLocalDataSource
@@ -25,14 +27,18 @@ class HomeScreenViewModel: ViewModel() {
     val event = eventChannel.receiveAsFlow()
 
     init {
+        state.copy(
+            date = LocalDate.now().let {
+                DateTimeFormatter.ofPattern("EEEE, MMMM dd yyyy").format(it)
+            }
+        )
         taskLodalDataSource.taskFlow
             .onEach {
                 val completed = it.filter{ task -> task.completed }
                 val pending = it.filter{ task -> !task.completed }
 
                 state = state.copy(
-                    date = "February 10, 2025",
-                    summary = "${pending.size} incomplete, ${completed.size} completed",
+                    summary = pending.size.toString(),
                     completedTasks = completed,
                     pendingTasks = pending
                 )
