@@ -52,7 +52,7 @@ import com.juandgaines.todoapp.presentation.detail.provider.TaskScreenStatePrevi
 import com.juandgaines.todoapp.ui.theme.TodoAppTheme
 
 @Composable
-fun TaskScreenRoot() {
+fun TaskScreenRoot(navigateBack: () -> Boolean) {
     val viewModel = viewModel<DetailViewModel>()
     val state = viewModel.state
     val event = viewModel.event
@@ -67,6 +67,7 @@ fun TaskScreenRoot() {
                         context.getString(R.string.task_saved),
                         Toast.LENGTH_SHORT
                     ).show()
+                    navigateBack()
                 }
             }
         }
@@ -74,7 +75,14 @@ fun TaskScreenRoot() {
 
     TaskScreen(
         state = state,
-        onAction = viewModel::onAction
+        onAction = { action ->
+            when (action) {
+                is DetailAction.Back -> {
+                    navigateBack()
+                }
+                else -> viewModel.onAction(action)
+            }
+        }
     )
 }
 
