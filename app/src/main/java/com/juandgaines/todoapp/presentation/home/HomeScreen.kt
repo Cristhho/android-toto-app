@@ -58,21 +58,21 @@ fun HomeScreenRoot() {
                         context,
                         context.getString(R.string.all_tasks_deleted),
                         Toast.LENGTH_SHORT
-                    )
+                    ).show()
                 }
                 HomeScreenEvent.DeletedTask -> {
                     Toast.makeText(
                         context,
                         context.getString(R.string.all_tasks_deleted),
                         Toast.LENGTH_SHORT
-                    )
+                    ).show()
                 }
                 HomeScreenEvent.UpdatedTasks -> {
                     Toast.makeText(
                         context,
                         context.getString(R.string.all_tasks_deleted),
                         Toast.LENGTH_SHORT
-                    )
+                    ).show()
                 }
             }
         }
