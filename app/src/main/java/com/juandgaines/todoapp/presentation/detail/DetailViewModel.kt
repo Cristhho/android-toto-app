@@ -7,11 +7,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
-import com.juandgaines.todoapp.data.FakeTaskLocalDataSource
+import com.juandgaines.todoapp.TodoApplication
 import com.juandgaines.todoapp.domain.DetailState
 import com.juandgaines.todoapp.domain.Task
+import com.juandgaines.todoapp.domain.TaskLocalDataSource
 import com.juandgaines.todoapp.presentation.navigation.DetailDestination
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.launchIn
@@ -20,9 +25,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-class DetailViewModel(savedStateHandle: SavedStateHandle): ViewModel() {
-    private val taskLodalDataSource = FakeTaskLocalDataSource
-
+class DetailViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val taskLocalDataSource: TaskLocalDataSource
+): ViewModel() {
     val taskData = savedStateHandle.toRoute<DetailDestination>()
 
     var state by mutableStateOf(DetailState())
@@ -36,7 +42,7 @@ class DetailViewModel(savedStateHandle: SavedStateHandle): ViewModel() {
     init {
         taskData.taskId?.let {
             viewModelScope.launch {
-                val task = taskLodalDataSource.getTaskById(it)
+                val task = taskLocalDataSource.getTaskById(it)
                 editedTask = task
                 state = state.copy(
                     taskName = TextFieldState(task?.title?: ""),
@@ -66,7 +72,7 @@ class DetailViewModel(savedStateHandle: SavedStateHandle): ViewModel() {
                 }
                 DetailAction.SaveTask -> {
                     editedTask?.let {
-                        taskLodalDataSource.updateTask(
+                        taskLocalDataSource.updateTask(
                             task = it.copy(
                                 id = it.id,
                                 title = state.taskName.text.toString(),
@@ -83,11 +89,24 @@ class DetailViewModel(savedStateHandle: SavedStateHandle): ViewModel() {
                             completed = state.isTaskDone,
                             category = state.category
                         )
-                        taskLodalDataSource.addTask(task)
+                        taskLocalDataSource.addTask(task)
                     }
                     eventChannel.send(DetailScreenEvent.TaskCreated)
                 }
                 else -> Unit
+            }
+        }
+    }
+
+    companion object{
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val savedStateHandle = createSavedStateHandle()
+                val dataSource = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as TodoApplication).dataSource
+                DetailViewModel(
+                    taskLocalDataSource = dataSource,
+                    savedStateHandle = savedStateHandle
+                )
             }
         }
     }

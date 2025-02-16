@@ -52,8 +52,10 @@ import com.juandgaines.todoapp.presentation.detail.provider.TaskScreenStatePrevi
 import com.juandgaines.todoapp.ui.theme.TodoAppTheme
 
 @Composable
-fun TaskScreenRoot(navigateBack: () -> Boolean) {
-    val viewModel = viewModel<DetailViewModel>()
+fun TaskScreenRoot(
+    viewModel: DetailViewModel,
+    navigateBack: () -> Boolean
+) {
     val state = viewModel.state
     val event = viewModel.event
     val context = LocalContext.current

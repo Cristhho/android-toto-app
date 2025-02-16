@@ -44,8 +44,10 @@ import com.juandgaines.todoapp.presentation.home.providers.HomeScreenPreviewProv
 import com.juandgaines.todoapp.ui.theme.TodoAppTheme
 
 @Composable
-fun HomeScreenRoot(navigateToTaskScreen: (String?) -> Unit) {
-    val viewModel = viewModel<HomeScreenViewModel>()
+fun HomeScreenRoot(
+    viewModel: HomeScreenViewModel,
+    navigateToTaskScreen: (String?) -> Unit
+) {
     val state = viewModel.state
     val event = viewModel.event
     val context = LocalContext.current
