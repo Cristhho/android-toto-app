@@ -44,7 +44,7 @@ import com.juandgaines.todoapp.presentation.home.providers.HomeScreenPreviewProv
 import com.juandgaines.todoapp.ui.theme.TodoAppTheme
 
 @Composable
-fun HomeScreenRoot(navigateToTaskScreen: () -> Unit) {
+fun HomeScreenRoot(navigateToTaskScreen: (String?) -> Unit) {
     val viewModel = viewModel<HomeScreenViewModel>()
     val state = viewModel.state
     val event = viewModel.event
@@ -83,7 +83,10 @@ fun HomeScreenRoot(navigateToTaskScreen: () -> Unit) {
         onAction = { action ->
             when (action) {
                 HomeScreenAction.OnAddTask -> {
-                    navigateToTaskScreen()
+                    navigateToTaskScreen(null)
+                }
+                is HomeScreenAction.OnEditTask -> {
+                    navigateToTaskScreen(action.task)
                 }
                 else -> viewModel.onAction(action)
             }
@@ -184,7 +187,7 @@ fun HomeScreen(
                 TaskItem(
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)),
                     task = task,
-                    onClickItem = {},
+                    onClickItem = { onAction(HomeScreenAction.OnEditTask(task.id)) },
                     onDeleteItem = { onAction(HomeScreenAction.OnDeleteTask(task)) },
                     onToggleCompletion = { onAction(HomeScreenAction.OnToggleTask(task)) }
                 )
@@ -205,7 +208,7 @@ fun HomeScreen(
                 TaskItem(
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)),
                     task = task,
-                    onClickItem = {},
+                    onClickItem = { onAction(HomeScreenAction.OnEditTask(task.id)) },
                     onDeleteItem = { onAction(HomeScreenAction.OnDeleteTask(task)) },
                     onToggleCompletion = { onAction(HomeScreenAction.OnToggleTask(task)) }
                 )

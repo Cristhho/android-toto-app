@@ -22,7 +22,7 @@ fun NavigationRoot(navController: NavHostController) {
             startDestination = HomeDestination,
         ) {
             composable<HomeDestination> { HomeScreenRoot() {
-                navController.navigate(DetailDestination)
+                navController.navigate(DetailDestination(it))
             } }
             composable<DetailDestination> { TaskScreenRoot() {
                 navController.navigateUp()
@@ -35,4 +35,4 @@ fun NavigationRoot(navController: NavHostController) {
 object HomeDestination
 
 @Serializable
-object DetailDestination
+data class DetailDestination(val taskId: String? = null)
