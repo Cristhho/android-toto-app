@@ -5,11 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.navigation.compose.rememberNavController
-import com.juandgaines.todoapp.presentation.detail.TaskScreenRoot
-import com.juandgaines.todoapp.presentation.home.HomeScreenRoot
 import com.juandgaines.todoapp.presentation.navigation.NavigationRoot
 import com.juandgaines.todoapp.ui.theme.TodoAppTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
