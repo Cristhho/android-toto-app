@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -105,7 +107,11 @@ fun HomeScreen(
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .semantics {
+                contentDescription = "Home screen"
+            },
         topBar = {
             TopAppBar(
                 title = {
@@ -123,7 +129,7 @@ fun HomeScreen(
                     ){
                         Icon(
                             imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Add task",
+                            contentDescription = "More Options",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                         DropdownMenu(
@@ -150,6 +156,7 @@ fun HomeScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
+                modifier = Modifier.semantics{ contentDescription = "Add task" },
                 onClick = { onAction(HomeScreenAction.OnAddTask) },
                 content = {
                     Icon(
@@ -161,59 +168,84 @@ fun HomeScreen(
             )
         }
     ){ paddingValues ->
-        LazyColumn(
-            modifier = Modifier.padding(paddingValues),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ){
-            item {
-                SummaryInfo(
-                    date = state.date,
-                    taskSummary = state.summary,
-                    completedTasks = state.completedTasks.size,
-                    totalTasks = state.completedTasks.size + state.pendingTasks.size
+        if (state.completedTasks.isEmpty() && state.pendingTasks.isEmpty()){
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = androidx.compose.ui.Alignment.Center
+            ){
+                Text(
+                    text = stringResource(R.string.no_tasks),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.semantics() { contentDescription = "Empty Tasks State" }
                 )
             }
+        }
+        else {
+            LazyColumn(
+                modifier = Modifier.padding(paddingValues),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ){
+                item {
+                    SummaryInfo(
+                        date = state.date,
+                        taskSummary = state.summary,
+                        completedTasks = state.completedTasks.size,
+                        totalTasks = state.completedTasks.size + state.pendingTasks.size
+                    )
+                }
 
-            stickyHeader {
-                SectionTitle(
-                    modifier = Modifier
-                        .fillParentMaxWidth()
-                        .background(color = MaterialTheme.colorScheme.surface),
-                    title = stringResource(R.string.completed_tasks)
-                )
-            }
-            items(
-                state.completedTasks,
-                key = { task -> task.id }
-            ) { task ->
-                TaskItem(
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)),
-                    task = task,
-                    onClickItem = { onAction(HomeScreenAction.OnEditTask(task.id)) },
-                    onDeleteItem = { onAction(HomeScreenAction.OnDeleteTask(task)) },
-                    onToggleCompletion = { onAction(HomeScreenAction.OnToggleTask(task)) }
-                )
-            }
+                stickyHeader {
+                    SectionTitle(
+                        modifier = Modifier
+                            .fillParentMaxWidth()
+                            .background(color = MaterialTheme.colorScheme.surface),
+                        title = stringResource(R.string.completed_tasks)
+                    )
+                }
+                items(
+                    state.completedTasks,
+                    key = { task -> task.id }
+                ) { task ->
+                    TaskItem(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .animateItem()
+                            .semantics {
+                                contentDescription = "Completed task: ${task.title}"
+                            },
+                        task = task,
+                        onClickItem = { onAction(HomeScreenAction.OnEditTask(task.id)) },
+                        onDeleteItem = { onAction(HomeScreenAction.OnDeleteTask(task)) },
+                        onToggleCompletion = { onAction(HomeScreenAction.OnToggleTask(task)) }
+                    )
+                }
 
-            stickyHeader {
-                SectionTitle(
-                    modifier = Modifier
-                        .fillParentMaxWidth()
-                        .background(color = MaterialTheme.colorScheme.surface),
-                    title = stringResource(R.string.pending_tasks)
-                )
-            }
-            items(
-                state.pendingTasks,
-                key = { task -> task.id }
-            ) { task ->
-                TaskItem(
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)),
-                    task = task,
-                    onClickItem = { onAction(HomeScreenAction.OnEditTask(task.id)) },
-                    onDeleteItem = { onAction(HomeScreenAction.OnDeleteTask(task)) },
-                    onToggleCompletion = { onAction(HomeScreenAction.OnToggleTask(task)) }
-                )
+                stickyHeader {
+                    SectionTitle(
+                        modifier = Modifier
+                            .fillParentMaxWidth()
+                            .background(color = MaterialTheme.colorScheme.surface),
+                        title = stringResource(R.string.pending_tasks)
+                    )
+                }
+                items(
+                    state.pendingTasks,
+                    key = { task -> task.id }
+                ) { task ->
+                    TaskItem(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .animateItem()
+                            .semantics {
+                                contentDescription = "Pending task: ${task.title}"
+                            },
+                        task = task,
+                        onClickItem = { onAction(HomeScreenAction.OnEditTask(task.id)) },
+                        onDeleteItem = { onAction(HomeScreenAction.OnDeleteTask(task)) },
+                        onToggleCompletion = { onAction(HomeScreenAction.OnToggleTask(task)) }
+                    )
+                }
             }
         }
     }

@@ -42,6 +42,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -100,6 +102,7 @@ fun TaskScreen(
     var isExpanded by remember { mutableStateOf(false) }
     var isDescriptionFocus by remember { mutableStateOf(false) }
     Scaffold(
+        modifier = Modifier.semantics{ contentDescription = "Task screen" },
         topBar = {
             TopAppBar(
                 title = {
@@ -115,6 +118,8 @@ fun TaskScreen(
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.clickable {
                             onAction(DetailAction.Back)
+                        }.semantics {
+                            contentDescription = "Back button"
                         }
                     )
                 }
@@ -138,6 +143,9 @@ fun TaskScreen(
                         .padding(8.dp)
                 )
                 Checkbox(
+                    modifier = Modifier.semantics {
+                        contentDescription = "Task completion checkbox"
+                    },
                     checked = state.isTaskDone,
                     onCheckedChange = {
                         onAction(DetailAction.ChangeTaskDone(it))
@@ -209,6 +217,9 @@ fun TaskScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
+                    .semantics {
+                        contentDescription = "Task title input"
+                    }
                 ,
                 decorator = { innerBox ->
                     Column (
@@ -243,6 +254,8 @@ fun TaskScreen(
                     .fillMaxWidth()
                     .onFocusChanged {
                         isDescriptionFocus = it.isFocused
+                    }.semantics {
+                        contentDescription = "Task description input"
                     }
                 ,
                 decorator = { innerBox ->
@@ -268,7 +281,9 @@ fun TaskScreen(
                     onAction(DetailAction.SaveTask)
                 },
                 modifier = Modifier.fillMaxWidth()
-                    .padding(46.dp)
+                    .padding(46.dp).semantics {
+                        contentDescription = "Save task button"
+                    }
             ){
                 Text(
                     text = stringResource(R.string.save),
