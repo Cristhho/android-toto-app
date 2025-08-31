@@ -13,6 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import javax.inject.Named
 import javax.inject.Singleton
 
@@ -44,7 +45,6 @@ class TestDataModule {
     @Singleton
     fun provideTaskLocalDataSource(
         taskDao: TaskDao,
-        @Named("dispatcherIO")
         dispatcherIO: CoroutineDispatcher
     ): TaskLocalDataSource {
         return RoomTaskLocalDataSource(taskDao, dispatcherIO)

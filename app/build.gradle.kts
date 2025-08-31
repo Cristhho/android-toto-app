@@ -94,6 +94,7 @@ dependencies {
     testImplementation(libs.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.robolectric)
     testImplementation(libs.truth)
 
     //Android Testing
@@ -103,6 +104,7 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.turbine)
     androidTestImplementation(libs.truth)
+    //androidTestImplementation(libs.robolectric)
     androidTestImplementation(libs.androidx.ui.test.junit4)
     androidTestImplementation(libs.androidx.ui.test.manifest)
     androidTestImplementation(libs.androidx.test.ext.junit)
@@ -112,5 +114,6 @@ dependencies {
     // Hilt Testing
     androidTestImplementation(libs.dagger.hilt.android.testing)
     kspAndroidTest(libs.dagger.hilt.compiler)
+    androidTestAnnotationProcessor(libs.dagger.hilt.android.testing)
 
 }
